@@ -12,14 +12,14 @@
 
 ### 1. Créer les volumes et le réseau
 
-[screenshots/NV1/n1-01-volume-reseau-et-premier-run-err-port8080.png]
+<img src="screenshots/NV1/n1-01-volume-reseau-et-premier-run-err-port8080.png" alt="Création des volumes et du réseau">
 
 - `docker volume create` crée un espace de stockage géré par Docker (`dbdata` pour MySQL, `wordpress` pour les fichiers du site) afin de ne pas perdre les données quand un conteneur est supprimé.
 - `docker network create app` crée un réseau privé pour que les conteneurs puissent se parler directement par leur nom (`db` et `web`) sans connaître leur adresse IP.
 
 ### 2. Lancer MySQL et WordPress (port 3000)
 
-[screenshots/NV1/n1-02-run-mysql-wordpress-et-ps.png]
+<img src="screenshots/NV1/n1-02-run-mysql-wordpress-et-ps.png" alt="Lancement de MySQL, WordPress et vérification docker ps">
 
 Explication des options utilisées dans mes deux commandes `docker run` :
 - `docker run` : crée et démarre un conteneur à partir d'une image (`mysql:8.4` et `wordpress`).
@@ -35,26 +35,26 @@ Explication des options utilisées dans mes deux commandes `docker run` :
 
 J'ai ouvert `http://localhost:3000`, fait l'installation de WordPress et publié l'article **« cour docker »**.
 
-[screenshots/NV1/n1-03-article-wordpress-avant-suppression.png]
+<img src="screenshots/NV1/n1-03-article-wordpress-avant-suppression.png" alt="Article WordPress créé">
 
 ### 4. Tester la persistance des données
 
-[screenshots/NV1/n1-04-stop-et-rm-conteneurs.png]
+<img src="screenshots/NV1/n1-04-stop-et-rm-conteneurs.png" alt="Arrêt et suppression des conteneurs">
 
 - `docker stop web db` arrête proprement les deux conteneurs.
 - `docker rm web db` les supprime complètement.
 
 Pendant l'arrêt, `http://localhost:3000/?p=5` n'est plus accessible, ce qui prouve que le conteneur est bien coupé :
 
-[screenshots/NV1/n1-06-site-inaccessible-pendant-arret.png]
+<img src="screenshots/NV1/n1-06-site-inaccessible-pendant-arret.png" alt="Site inaccessible pendant l'arrêt">
 
 J'ai ensuite relancé les deux conteneurs en rattachant les mêmes volumes `dbdata` et `wordpress` :
 
-[screenshots/NV1/n1-05-relance-conteneurs-persistance.png]
+<img src="screenshots/NV1/n1-05-relance-conteneurs-persistance.png" alt="Relance des conteneurs">
 
 En rechargeant `http://localhost:3000/?p=5`, mon article **« cour docker »** est toujours là : les conteneurs ont été détruits et recréés, mais les volumes ont tout gardé.
 
-[screenshots/NV1/n1-07-article-wordpress-apres-relance.png]
+<img src="screenshots/NV1/n1-07-article-wordpress-apres-relance.png" alt="Article toujours présent après relance">
 
 ## Niveau 2 — Engineer
 
@@ -65,32 +65,32 @@ J'ai mis toutes mes variables (`MYSQL_...` et `WORDPRESS_DB_...`) dans un fichie
 - **`.dockerignore`** contient `.env` et `.git` pour éviter que Docker les copie dans l'image.
 - **`.env.example`** documente les variables attendues sans les vrais mots de passe.
 
-[screenshots/NV2/n2-02-gitignore.png]
+<img src="screenshots/NV2/n2-02-gitignore.png" alt="Contenu de .gitignore">
 
-[screenshots/NV2/n2-03-dockerignore.png]
+<img src="screenshots/NV2/n2-03-dockerignore.png" alt="Contenu de .dockerignore">
 
-[screenshots/NV2/n2-04-env-example.png]
+<img src="screenshots/NV2/n2-04-env-example.png" alt="Contenu de .env.example">
 
-[screenshots/NV2/n2-06-fichiers-projet-ls.png]
+<img src="screenshots/NV2/n2-06-fichiers-projet-ls.png" alt="Vérification des fichiers créés">
 
 ### 2. Créer le `Dockerfile` et builder l'image
 
-[screenshots/NV2/n2-05-dockerfile-healthcheck.png]
+<img src="screenshots/NV2/n2-05-dockerfile-healthcheck.png" alt="Contenu du Dockerfile">
 
 - `FROM wordpress:6.7` : part de l'image officielle WordPress avec une version fixe (plutôt que `latest`).
 - `HEALTHCHECK` : Docker teste toutes les 30 s (`--interval=30s`) si WordPress répond avec `curl`. Sans réponse en 5 s (`--timeout=5s`), après 30 s de démarrage (`--start-period=30s`) et 3 échecs (`--retries=3`), le conteneur passe en `unhealthy`.
 - `EXPOSE 80` : documente le port interne utilisé par le conteneur.
 
-[screenshots/NV2/n2-07-docker-build-et-images.png]
+<img src="screenshots/NV2/n2-07-docker-build-et-images.png" alt="Build de l'image et docker images">
 
 - `docker build -t tp_docker_fils:1.0 .` construit l'image à partir du `Dockerfile` du dossier courant (`.`) et lui donne le nom et le tag `tp_docker_fils:1.0`.
 - `docker images` confirme que l'image a bien été créée en local.
 
 ### 3. Relancer avec `.env`, restart policy et limite à 512 Mo
 
-[screenshots/NV2/n2-08-run-mysql-env-restart.png]
+<img src="screenshots/NV2/n2-08-run-mysql-env-restart.png" alt="Relance de MySQL avec --env-file et --restart">
 
-[screenshots/NV2/n2-09-run-wordpress-512m-custom.png]
+<img src="screenshots/NV2/n2-09-run-wordpress-512m-custom.png" alt="Relance de WordPress avec 512 Mo et image custom">
 
 - `--env-file .env` : charge les variables depuis le fichier `.env` sans les taper dans la commande.
 - `--restart unless-stopped` : relance automatiquement le conteneur s'il plante ou si la machine redémarre, sauf arrêt manuel.
@@ -99,7 +99,7 @@ J'ai mis toutes mes variables (`MYSQL_...` et `WORDPRESS_DB_...`) dans un fichie
 
 ### 4. Vérifier le statut, la RAM et le réseau
 
-[screenshots/NV2/n2-10-healthy-stats-512m-et-network-inspect.png]
+<img src="screenshots/NV2/n2-10-healthy-stats-512m-et-network-inspect.png" alt="Vérification healthy, limite 512 Mo et inspection du réseau">
 
 - `docker ps` : affiche bien `(healthy)` sur `web`, ce qui valide le Health Check.
 - `docker stats --no-stream` : affiche la consommation instantanée et confirme la limite à `512MiB` (`75.95MiB / 512MiB` utilisés).
@@ -109,7 +109,7 @@ J'ai mis toutes mes variables (`MYSQL_...` et `WORDPRESS_DB_...`) dans un fichie
 
 ### 1. Décrire toute la stack dans `docker-compose.yml`
 
-[screenshots/NV3/n3-01-docker-compose-yml.png]
+<img src="screenshots/NV3/n3-01-docker-compose-yml.png" alt="Fichier docker-compose.yml">
 
 - **`db`** : aucune section `ports:`, donc MySQL n'est pas exposé sur la machine hôte. Seuls `web` et `phpmyadmin` peuvent lui parler sur le réseau `app`.
 - **`web`** : `build: .` reconstruit mon `Dockerfile` (avec le Health Check), `mem_limit: 512m` garde la limite mémoire et `depends_on: db` démarre la base en premier.
@@ -117,20 +117,20 @@ J'ai mis toutes mes variables (`MYSQL_...` et `WORDPRESS_DB_...`) dans un fichie
 
 ### 2. Lancer et vérifier la stack
 
-[screenshots/NV3/n3-02-docker-compose-up.png]
+<img src="screenshots/NV3/n3-02-docker-compose-up.png" alt="Lancement avec docker compose up">
 
-[screenshots/NV3/n3-03-docker-compose-ps-healthy.png]
+<img src="screenshots/NV3/n3-03-docker-compose-ps-healthy.png" alt="Statut des services avec docker compose ps">
 
 - `docker compose up -d --build` construit l'image WordPress, crée le réseau et les volumes, et lance les 3 services en une seule commande.
 - `docker compose ps` montre les 3 conteneurs actifs : `web` est `(healthy)` sur le port `3000`, `phpmyadmin` sur le port `8081`, et `db` reste interne sans port publié sur l'hôte.
 
 WordPress répond bien sur `http://localhost:3000`, et phpMyAdmin sur `http://localhost:8081` se connecte au serveur `db` pour afficher la base `wordpress` :
 
-[screenshots/NV3/n3-05-wordpress-compose-3000.png]
+<img src="screenshots/NV3/n3-05-wordpress-compose-3000.png" alt="WordPress sur le port 3000">
 
-[screenshots/NV3/n3-04-phpmyadmin-login-8081.png]
+<img src="screenshots/NV3/n3-04-phpmyadmin-login-8081.png" alt="Page de connexion phpMyAdmin">
 
-[screenshots/NV3/n3-06-phpmyadmin-connecte-db.png]
+<img src="screenshots/NV3/n3-06-phpmyadmin-connecte-db.png" alt="phpMyAdmin connecté à db">
 
 ### 3. Arrêter la stack
 
@@ -154,37 +154,37 @@ La commande `docker compose down` permet d'arrêter et de supprimer proprement l
 - **Pourquoi :** Sans nom après `docker volume create`, Docker génère un ID aléatoire. Une commande Docker s'écrit toujours `docker <objet> <action> <nom>`.
 - **Correction :** `docker volume rm ec08...` puis `docker volume create dbdata`.
 
-[screenshots/NV1/n1-err-01-volume-anonyme-et-rm.png]
+<img src="screenshots/NV1/n1-err-01-volume-anonyme-et-rm.png" alt="Erreur volume anonyme et rm">
 
 #### Erreur 2 — `docker run web` après `docker rm`
 - **Problème :** `pull access denied for web, repository does not exist`.
 - **Pourquoi :** Une fois supprimé avec `docker rm`, le conteneur n'existe plus ; `docker run` attend le nom d'une **image**, pas d'un conteneur.
 - **Correction :** Relancer les deux commandes `docker run` complètes avec `mysql:8.4` et `wordpress`.
 
-[screenshots/NV1/n1-err-02-docker-run-web-pull-denied.png]
+<img src="screenshots/NV1/n1-err-02-docker-run-web-pull-denied.png" alt="Erreur docker run web">
 
 #### Erreur 3 — Chevron `>` devant `docker`
 - **Problème :** `Command 'run' not found`.
 - **Pourquoi :** `>docker` crée un fichier vide nommé `docker` en Bash, donc le terminal a essayé de lancer `run`.
 - **Correction :** Relancer la commande sans le `>`.
 
-[screenshots/NV1/n1-err-03-chevron-devant-docker.png]
+<img src="screenshots/NV1/n1-err-03-chevron-devant-docker.png" alt="Erreur chevron devant docker">
 
 #### Erreur 4 — `git init` bloqué dans `/mnt/c/` sous WSL
 - **Problème :** `chmod on .../.git/config.lock failed: Operation not permitted`.
 - **Pourquoi :** Sur la partition Windows (`/mnt/c/`), WSL ne peut pas appliquer les droits Linux attendus par Git.
 - **Correction :** Copier le dossier dans `~/tp-docker` (côté Linux) et refaire `git init`.
 
-[screenshots/NV3/git-err-01-wsl-chmod-init.png]
+<img src="screenshots/NV3/git-err-01-wsl-chmod-init.png" alt="Erreur git init WSL">
 
-[screenshots/NV3/git-02-init-reussi-wsl.png]
+<img src="screenshots/NV3/git-02-init-reussi-wsl.png" alt="git init réussi">
 
 #### Erreur 5 — Identité Git, faute de frappe `orgine` et token GitHub
 - **Problème :** Commit refusé (`Author identity unknown`), remote mal nommé (`orgine`), puis push refusé avec le mot de passe du compte.
 - **Pourquoi :** Git avait besoin de mon nom/email, le remote devait s'appeler `origin`, et GitHub demande un token à la place du mot de passe.
 - **Correction :** `git config --global`, `git remote rename orgine origin`, puis push avec un Personal Access Token.
 
-[screenshots/NV3/git-err-02-identite-remote-et-token.png]
+<img src="screenshots/NV3/git-err-02-identite-remote-et-token.png" alt="Erreurs Git et authentification GitHub">
 
 ## Bilan
 
