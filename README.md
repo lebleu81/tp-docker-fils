@@ -1,9 +1,6 @@
-# readme
-
 # TP Docker — WordPress & MySQL (Niveaux 1 à 3)
 
 > Dans ce TP, j'ai déployé un site WordPress avec sa base de données MySQL dans Docker. J'ai fait les 3 niveaux : d'abord tout en ligne de commande (Niveau 1), ensuite avec un `Dockerfile`, un fichier `.env`, un Health Check et une limite mémoire (Niveau 2), et enfin avec `docker-compose.yml` et phpMyAdmin (Niveau 3).
-> 
 
 ## Environnement
 
@@ -25,7 +22,6 @@
 [screenshots/NV1/n1-02-run-mysql-wordpress-et-ps.png]
 
 Explication des options utilisées dans mes deux commandes `docker run` :
-
 - `docker run` : crée et démarre un conteneur à partir d'une image (`mysql:8.4` et `wordpress`).
 - `-d` : lance le conteneur en arrière-plan pour garder la main dans le terminal.
 - `--name` : donne un nom simple au conteneur (`db` pour MySQL, `web` pour WordPress).
@@ -65,7 +61,6 @@ En rechargeant `http://localhost:3000/?p=5`, mon article **« cour docker »** e
 ### 1. Sortir les mots de passe dans un `.env`
 
 J'ai mis toutes mes variables (`MYSQL_...` et `WORDPRESS_DB_...`) dans un fichier `.env` local pour ne plus écrire les mots de passe dans mes commandes :
-
 - **`.gitignore`** contient `.env` pour éviter de pousser mes mots de passe sur GitHub.
 - **`.dockerignore`** contient `.env` et `.git` pour éviter que Docker les copie dans l'image.
 - **`.env.example`** documente les variables attendues sans les vrais mots de passe.
@@ -144,7 +139,7 @@ La commande `docker compose down` permet d'arrêter et de supprimer proprement l
 ## Problèmes rencontrés et solutions
 
 | # | Étape | Problème | Pourquoi | Solution |
-| --- | --- | --- | --- | --- |
+| :--- | :--- | :--- | :--- | :--- |
 | 1 | Niveau 1 | Volume avec un long nom (`ec08...`) et erreur `unknown command` à la suppression | J'ai tapé `docker volume create` sans nom, puis inversé l'ordre (`docker <id> rm`) | Supprimé avec `docker volume rm <id>` puis recréé avec `docker volume create dbdata` |
 | 2 | Niveau 1 | Oubli des `-v` et port `8080` au lieu de `3000` | J'avais repris l'exemple du cours sans l'adapter à la consigne du TP | Arrêt/suppression des conteneurs et relance avec `-v` et `-p 3000:80` |
 | 3 | Niveau 1 | `docker run web` → `pull access denied` | `docker run` cherche une image sur Docker Hub, pas un ancien conteneur supprimé | Relance des commandes complètes avec les vraies images (`mysql:8.4` et `wordpress`) |
@@ -155,7 +150,6 @@ La commande `docker compose down` permet d'arrêter et de supprimer proprement l
 ### Détail des erreurs en images
 
 #### Erreur 1 — Volume anonyme et mauvaise syntaxe de `rm`
-
 - **Problème :** Un volume anonyme `ec08f252...` a été créé, puis `docker ec08... rm` a échoué.
 - **Pourquoi :** Sans nom après `docker volume create`, Docker génère un ID aléatoire. Une commande Docker s'écrit toujours `docker <objet> <action> <nom>`.
 - **Correction :** `docker volume rm ec08...` puis `docker volume create dbdata`.
@@ -163,7 +157,6 @@ La commande `docker compose down` permet d'arrêter et de supprimer proprement l
 [screenshots/NV1/n1-err-01-volume-anonyme-et-rm.png]
 
 #### Erreur 2 — `docker run web` après `docker rm`
-
 - **Problème :** `pull access denied for web, repository does not exist`.
 - **Pourquoi :** Une fois supprimé avec `docker rm`, le conteneur n'existe plus ; `docker run` attend le nom d'une **image**, pas d'un conteneur.
 - **Correction :** Relancer les deux commandes `docker run` complètes avec `mysql:8.4` et `wordpress`.
@@ -171,7 +164,6 @@ La commande `docker compose down` permet d'arrêter et de supprimer proprement l
 [screenshots/NV1/n1-err-02-docker-run-web-pull-denied.png]
 
 #### Erreur 3 — Chevron `>` devant `docker`
-
 - **Problème :** `Command 'run' not found`.
 - **Pourquoi :** `>docker` crée un fichier vide nommé `docker` en Bash, donc le terminal a essayé de lancer `run`.
 - **Correction :** Relancer la commande sans le `>`.
@@ -179,7 +171,6 @@ La commande `docker compose down` permet d'arrêter et de supprimer proprement l
 [screenshots/NV1/n1-err-03-chevron-devant-docker.png]
 
 #### Erreur 4 — `git init` bloqué dans `/mnt/c/` sous WSL
-
 - **Problème :** `chmod on .../.git/config.lock failed: Operation not permitted`.
 - **Pourquoi :** Sur la partition Windows (`/mnt/c/`), WSL ne peut pas appliquer les droits Linux attendus par Git.
 - **Correction :** Copier le dossier dans `~/tp-docker` (côté Linux) et refaire `git init`.
@@ -189,7 +180,6 @@ La commande `docker compose down` permet d'arrêter et de supprimer proprement l
 [screenshots/NV3/git-02-init-reussi-wsl.png]
 
 #### Erreur 5 — Identité Git, faute de frappe `orgine` et token GitHub
-
 - **Problème :** Commit refusé (`Author identity unknown`), remote mal nommé (`orgine`), puis push refusé avec le mot de passe du compte.
 - **Pourquoi :** Git avait besoin de mon nom/email, le remote devait s'appeler `origin`, et GitHub demande un token à la place du mot de passe.
 - **Correction :** `git config --global`, `git remote rename orgine origin`, puis push avec un Personal Access Token.
